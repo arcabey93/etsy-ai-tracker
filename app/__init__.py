@@ -1,0 +1,1 @@
+# Etsy AI Tracker package
