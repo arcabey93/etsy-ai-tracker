@@ -69,13 +69,13 @@ class TrendAnalyzer:
         days: int = 30,
     ) -> Dict[str, Any]:
         """Günlük/haftalık/aylık/yıllık özet trend raporu."""
-        demand = self.get_time_series(
+        demand = self.get_trend(
             time_period=time_period, metric_type="demand", days=days
         )
-        competition = self.get_time_series(
+        competition = self.get_trend(
             time_period=time_period, metric_type="competition", days=days
         )
-        volume = self.get_time_series(
+        volume = self.get_trend(
             time_period=time_period, metric_type="volume", days=days
         )
 
