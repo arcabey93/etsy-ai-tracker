@@ -77,3 +77,12 @@ USER_AGENT = (
     "AppleWebKit/537.36 (KHTML, like Gecko) "
     "Chrome/124.0 Safari/537.36"
 )
+
+# -------------------- Yeni Mağaza Modu --------------------
+# Odaklanılacak kategoriler (boşsa hepsi taranır)
+FOCUS_CATEGORIES = os.getenv("FOCUS_CATEGORIES", "").split(",") if os.getenv("FOCUS_CATEGORIES") else ALL_CATEGORIES
+# Yeni mağaza için minimum fırsat eşiği
+NEW_SHOP_MIN_OPPORTUNITY = float(os.getenv("NEW_SHOP_MIN_OPPORTUNITY", "0.5"))
+# Altın fırsat eşikleri
+GOLDEN_MIN_DEMAND = float(os.getenv("GOLDEN_MIN_DEMAND", "60"))
+GOLDEN_MAX_COMPETITION = float(os.getenv("GOLDEN_MAX_COMPETITION", "50"))
