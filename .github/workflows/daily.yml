@@ -1,0 +1,49 @@
+name: Daily Etsy Scan
+
+on:
+  schedule:
+    - cron: '0 8 * * *'  # Her gün sabah 08:00 UTC
+  workflow_dispatch:      # Manuel tetikleme için
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # Commit ve push için gerekli
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Prepare environment
+        run: cp .env.example .env
+
+      - name: Run Etsy scan
+        run: |
+          python -c "
+from app.scheduler import Scheduler
+from app.database import Database
+s = Scheduler(Database())
+result = s.run_once()
+print(f'Tarama tamamlandı: {result[\"products_count\"]} ürün, {result[\"keywords_count\"]} kelime')
+"
+        env:
+          ETSY_API_KEY: ${{ secrets.ETSY_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          DB_PATH: data/etsy_tracker.db
+
+      - name: Commit and push changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -f data/etsy_tracker.db exports/ logs/
+          git commit -m "🔄 Otomatik Etsy tarama - $(date +'%Y-%m-%d %H:%M:%S')" || echo "Hiçbir değişiklik yok"
+          git push
